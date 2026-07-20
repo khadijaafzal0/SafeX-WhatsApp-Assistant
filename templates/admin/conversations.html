@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}Conversations — SafeX Support{% endblock %}
+{% block content %}
+{% set active = 'conversations' %}
+
+<div class="page-header">
+  <div>
+    <h1>Conversations</h1>
+    <p>Everyone who has messaged the WhatsApp bot.</p>
+  </div>
+</div>
+
+<div class="panel">
+  {% if users %}
+  <table>
+    <thead>
+      <tr><th>Customer</th><th>Phone</th><th>Last active</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><a href="{{ url_for('admin.conversation_detail', user_id=u.id) }}">{{ u.name or 'Unnamed customer' }}</a></td>
+        <td class="mono">{{ u.phone_number }}</td>
+        <td class="muted">{{ u.last_active.strftime('%d %b, %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No conversations yet.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

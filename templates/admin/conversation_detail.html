@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ user.name or user.phone_number }} — SafeX Support{% endblock %}
+{% block content %}
+{% set active = 'conversations' %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ user.name or 'Unnamed customer' }}</h1>
+    <p class="mono">{{ user.phone_number }}</p>
+  </div>
+  <a class="btn" href="{{ url_for('admin.conversations') }}">Back</a>
+</div>
+
+<div class="panel">
+  {% if messages %}
+  <div class="chat-log">
+    {% for m in messages %}
+    <div class="bubble {{ m.sender }}">
+      {{ m.body }}
+      <span class="time">{{ m.created_at.strftime('%d %b, %H:%M') }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">No messages yet.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

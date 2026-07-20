@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block title %}Tickets — SafeX Support{% endblock %}
+{% block content %}
+{% set active = 'tickets' %}
+
+<div class="page-header">
+  <div>
+    <h1>Tickets</h1>
+    <p>Support requests handed off from the WhatsApp bot.</p>
+  </div>
+</div>
+
+<div class="filters">
+  <a href="{{ url_for('admin.tickets', status='open') }}" class="{% if current_filter == 'open' %}active{% endif %}">Open</a>
+  <a href="{{ url_for('admin.tickets', status='in_progress') }}" class="{% if current_filter == 'in_progress' %}active{% endif %}">In progress</a>
+  <a href="{{ url_for('admin.tickets', status='resolved') }}" class="{% if current_filter == 'resolved' %}active{% endif %}">Resolved</a>
+  <a href="{{ url_for('admin.tickets', status='all') }}" class="{% if current_filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="panel">
+  {% if tickets %}
+  <table>
+    <thead>
+      <tr><th>Customer</th><th>Last message</th><th>Status</th><th>Opened</th><th>Update</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td>
+          <a href="{{ url_for('admin.conversation_detail', user_id=t.user_id) }}">{{ t.user.name or t.user.phone_number }}</a><br>
+          <span class="muted mono">{{ t.user.phone_number }}</span>
+        </td>
+        <td>{{ (t.last_user_message or '')[:80] }}</td>
+        <td><span class="status {{ t.status }}">{{ t.status.replace('_', ' ') }}</span></td>
+        <td class="muted">{{ t.created_at.strftime('%d %b, %H:%M') }}</td>
+        <td>
+          <form class="inline-form" method="POST" action="{{ url_for('admin.change_ticket_status', ticket_id=t.id) }}">
+            <select name="status">
+              <option value="open" {% if t.status == 'open' %}selected{% endif %}>Open</option>
+              <option value="in_progress" {% if t.status == 'in_progress' %}selected{% endif %}>In progress</option>
+              <option value="resolved" {% if t.status == 'resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <button type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No tickets in this view.</div>
+  {% endif %}
+</div>
+
+{% endblock %}
